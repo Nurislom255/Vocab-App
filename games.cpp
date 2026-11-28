@@ -9,7 +9,8 @@ void showGames (const json& allWords) {
         std::cout << "   1. Multiple Choice\n";
         std::cout << "   2. Multiplayer (against bots)\n";
         std::cout << "   3. Matching Words\n";
-        std::cout << "   0. Exit\n";
+        std::cout << "   0. Go back\n";
+        std::cout << tild;
         std::cin >> input;
         switch (input) {
             case 1:
@@ -28,56 +29,36 @@ void showGames (const json& allWords) {
 }
 
 json chooseTopic(const json& allWords) {
-    json empty;
-    std::unordered_map<std::string, json> topics;
+    json words;
+    std::string currentTopic;
+    std::vector<std::string> topics;
     for (const auto& [uuid, word] : allWords.items()) {
-        if (word["topic"].is_null()) {
-            topics["null"].push_back(word);
-        } else {
-            topics[word["topic"]].push_back(word);
+        if (!word["topic"].is_null() && std::find(topics.begin(), topics.end(), word["topic"].get<std::string>()) == topics.end()) {
+            topics.push_back(word["topic"]);
         }
     }
-    int input;
-    while (true) {
-        int count = 0;
-        std::vector<std::string> topicsArr;
+    // Displaying topic selection until user exits:
+    std::string input;
+    do {
         std::system("clear");
-        std::cout << "Select a topic to continue (-1 to skip):\n";
-        for (const auto& [topic, b] : topics) {
-            std::cout << "   " << count+1 << ". " << topic << '\n';
-            topicsArr.push_back(topic);
-            count++;
+        std::cout << "Select a topic to continue:\n";
+        for (int i = 0; i < topics.size(); i++) {
+            std::cout << "   " << i+1 << ". " << topics[i] << "\n";
         }
+        std::cout << "   " << topics.size()+1 << ". Select all\n";
         std::cout << "   0. Go back\n";
-        if (!(std::cin >> input)) {
-            std::cin.clear();
-            std::cin.ignore(100, '\n');
-            continue;
-        }
-        if (input < -1 || input > topics.size()) continue;
-        else if (input == 0) return empty;
-        else if (input == -1) return topics["null"];
-        else return topics[topicsArr[input-1]];
-    }
+        std::cout << tild;
+        std::cin >> input;
+        if (std::stoi(input) < 0 || std::stoi(input) > topics.size()+1) continue;
+        else if (std::stoi(input) > 0 && std::stoi(input) < topics.size()+1) {
+            currentTopic = topics[std::stoi(input)-1];
+        } else currentTopic = "";
+        words = selectWords(allWords, currentTopic);
+    } while (input != "0");
+    return words;
 }
 
 void playMultipleChoice(const json& words) {
-    std::vector<Question> quiz;
-    std::vector<std::string> correctUUIDs, allUUIDs;
-    if (words.size() > 10) {
-        for (const auto& [uuid, word] : words.items()) {
-            allUUIDs.push_back(uuid);
-        }
-        for (int i = 0; i < 10; i++) {
-            int r = rand();
-            std::string questionUUID = allUUIDs[r];
-            bool unique = std::find(correctUUIDs.begin(), correctUUIDs.end(), allUUIDs[r]) == std::end(correctUUIDs);
-            if (unique) {
-                correctUUIDs.push_back(questionUUID);
-                quiz[i].correcctUUID = questionUUID;
-            } else i--;
-        }
-    } else std::cout << "Cannot play this game because databse is no large enough\n";
 
 }
 void playMultiplayer(const json& words) {
@@ -85,4 +66,17 @@ void playMultiplayer(const json& words) {
 }
 void playMatchingWords(const json& words) {
     
+}
+json selectWords(const json& allWords, const std::string currentTopic) {
+    json words;
+    if (currentTopic == "") {
+        return allWords;
+    } else {
+        for (const auto& [uuid, word] : allWords.items()) {
+            if (!word["topic"].is_null() && word["topic"] == currentTopic) {
+                words[uuid] = word;
+            }
+        }
+    }
+    return words;
 }
