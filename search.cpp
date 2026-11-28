@@ -7,7 +7,7 @@ void showSearch(const json& allWords) {
     std::system("clear");
     std::cout << "Terminal cleared\n";
     while(true) {
-        std::cout << "Enter a word to search (0 to exit)\n";
+        std::cout << "Enter a word to search (0 to go back)\n";
         std::cout << ::tild;
         std::cin >> input;
         if (input == "0" || input == "\n") break;
