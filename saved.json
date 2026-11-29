@@ -1,8 +1,24 @@
 {
     "gameHistory": {
-        "correct": {},
-        "incorrect": {}
+        "bestScore": 23,
+        "totalGamesPlayed": 12,
+        "longestCorrectAnswerStreak": 8
     },
-    "searchHistory": [],
-    "subjectHistory": {}
+    "wordStats": {
+        "c3a789b5-6450-5b4b-b441-111de64d13d3": {
+            "correct": 1,
+            "incorrect": 2,
+            "seen": 2,
+            "lastSeen": "2026-12-28",
+            "repetition": true
+        }
+    },
+    "searchHistory": {
+        "c3a789b5-6450-5b4b-b441-111de64d13d3": 2
+    },
+    "subjectHistory": {},
+    "userStats": {
+        "coins": 0,
+        "unlocekdLibraries": []
+    }
 }
