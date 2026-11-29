@@ -11,7 +11,10 @@ using json = nlohmann::json;
 const std::string divider(50, '#');
 extern const std::string tild = " > ";
 const std::string DATA_PATH = "../data/all_words.json";
+extern const std::string SAVED_DATA_PATH = "./saved.json";
+extern const std::string SAVED_DATA_FILENAME = "saved.json";
 const json ALL_WORDS = parseJSONFile(DATA_PATH);
+json user_data = parseJSONFile(SAVED_DATA_PATH);
 
 void showMenu(const json& allWords);
 

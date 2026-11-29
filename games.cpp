@@ -67,7 +67,7 @@ void playMultipleChoice(const json& words) {
             if (input == "ha" || input == "yes" || input == "да") break;
             else continue;
         } else {
-
+            // Actual game
         }
     }
 }

@@ -43,7 +43,7 @@ void searchWord(const json& allWords, const std::string input, const int limit, 
     }
     if (entries["matches"].size() > 0 || entries["similar"].size() > 0) {
         if (entries["matches"].size() > 0) {
-            saveSearch(entries["matches"]);
+            saveSearchHistory(entries["matches"]);
             for (const auto& uuid : entries["matches"]) { // Printing exact match words
                 std::cout << "Word: " << allWords[uuid]["word"] << " - ";
                 std::cout << allWords[uuid]["pos"].get<std::string>() << " - ";
@@ -54,7 +54,7 @@ void searchWord(const json& allWords, const std::string input, const int limit, 
             }
         }
         if (entries["similar"].size() > 0) {
-            saveSearch(entries["similar"]);
+            saveSearchHistory(entries["similar"]);
             if (entries["matches"].size() > 0 && entries["similar"].size() > 0 && showSimilar) {
                 std::cout << "Similar words to " << input << ":\n";
             } else if (entries["similar"].size() > 0) {
