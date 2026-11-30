@@ -1,24 +1,41 @@
 {
     "gameHistory": {
-        "bestScore": 23,
-        "totalGamesPlayed": 12,
-        "longestCorrectAnswerStreak": 8
+        "bestScore": 0,
+        "longestCorrectAnswerStreak": 0,
+        "totalGamesPlayed": 1
     },
-    "wordStats": {
-        "c3a789b5-6450-5b4b-b441-111de64d13d3": {
-            "correct": 1,
-            "incorrect": 2,
-            "seen": 2,
-            "lastSeen": "2026-12-28",
-            "repetition": true
+    "searchHistory": {},
+    "subjectHistory": {
+        "Physics": {
+            "lastStudied": "2026-11-30",
+            "learned": 2
         }
     },
-    "searchHistory": {
-        "c3a789b5-6450-5b4b-b441-111de64d13d3": 2
-    },
-    "subjectHistory": {},
     "userStats": {
         "coins": 0,
         "unlocekdLibraries": []
+    },
+    "wordStats": {
+        "16b3c9d4-41c8-57ed-b003-9c42f5cb61cf": {
+            "correct": 0,
+            "incorrect": 1,
+            "lastSeen": "2026-11-30",
+            "repetition": true,
+            "seen": 1
+        },
+        "21596167-d484-53f8-afef-14765874967f": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-11-30",
+            "repetition": false,
+            "seen": 1
+        },
+        "5b99d0eb-fa08-5302-b065-dd37399bbb3e": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-11-30",
+            "repetition": false,
+            "seen": 1
+        }
     }
 }

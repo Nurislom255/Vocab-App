@@ -1,7 +1,7 @@
 #include "games.h"
 
 void showGames (const json& allWords) {
-    int input;
+    std::string input;
     do {
         std::system("clear");
         std::cout << "Select which game you want to play:\n";
@@ -11,20 +11,10 @@ void showGames (const json& allWords) {
         std::cout << "   0. Go back\n";
         std::cout << tild;
         std::cin >> input;
-        switch (input) {
-            case 1:
-                playMultipleChoice(chooseTopic(allWords));
-                break;
-            case 2:
-                playMultiplayer(chooseTopic(allWords));
-                break;
-            case 3:
-                playMatchingWords(chooseTopic(allWords));
-                break;
-            case 0:
-                return;
-        }
-    } while (input != 0);
+        if (input == "1") playMultipleChoice(chooseTopic(allWords));
+        else if (input == "2") playMultiplayer(chooseTopic(allWords));
+        else if (input == "3") playMatchingWords(chooseTopic(allWords));
+    } while (input != "0");
 }
 
 json chooseTopic(const json& allWords) {
@@ -48,35 +38,302 @@ json chooseTopic(const json& allWords) {
         std::cout << "   0. Go back\n";
         std::cout << tild;
         std::cin >> input;
-        if (std::stoi(input) < 0 || std::stoi(input) > topics.size()+1) continue;
-        else if (std::stoi(input) > 0 && std::stoi(input) < topics.size()+1) {
-            currentTopic = topics[std::stoi(input)-1];
+        if (input == "0") return words;
+        int choice = toNumber(input);
+        if (choice < 1 || choice > topics.size()+1) continue;
+        else if (choice < topics.size()+1) {
+            currentTopic = topics[choice-1];
         } else currentTopic = "all";
         return words = selectWords(allWords, currentTopic);
     } while (input != "0");
     return words;
 }
 
-void playMultipleChoice(const json& words) {
+// ###################################
+// Helpers
+// ###################################
+int chooseMode() {
     std::string input;
-    while (true) {
-        if (words.size() < 10) {
-            std::cout << "Not enough words available to play this game\n";
-            std::cout << "Do you want to go back (ha or yes or да): ";
-            std::cin >> input;
-            if (input == "ha" || input == "yes" || input == "да") break;
-            else continue;
-        } else {
-            // Actual game
-        }
+    do {
+        std::system("clear");
+        std::cout << "Choose question type:\n";
+        std::cout << "   1. Word -> Definition\n";
+        std::cout << "   2. Definition -> Word\n";
+        std::cout << "   0. Go back\n";
+        std::cout << tild;
+        std::cin >> input;
+    } while (input != "0" && input != "1" && input != "2");
+    return toNumber(input);
+}
+
+// mode 1: prompt is the word, options are definitions. mode 2: the opposite
+std::string wordText(const json& word, int mode, bool isPrompt) {
+    bool showWord = (mode == 1) == isPrompt;
+    if (showWord) return word["word"].get<std::string>();
+    return word["definitions"][0].get<std::string>();
+}
+
+void recordAnswer(const std::string& uuid, bool correct, int score, int streak) {
+    updateWordStats(user_data, uuid, correct);
+    if (!correct) return;
+    updateUserStats(user_data, 1);
+    if (score > user_data["gameHistory"]["bestScore"].get<int>()) {
+        updateGameHistory(user_data, "bestScore");
+    }
+    if (streak > user_data["gameHistory"]["longestCorrectAnswerStreak"].get<int>()) {
+        updateGameHistory(user_data, "longestCorrectAnswerStreak");
     }
 }
+
+void finishGame() {
+    updateGameHistory(user_data, "totalGamesPlayed");
+    saveGameData(user_data, SAVED_DATA_PATH);
+}
+
+void waitForEnter() {
+    std::cout << "Press Enter to continue...";
+    std::cin.ignore(10000, '\n');
+    std::cin.get();
+}
+
+// ###################################
+// Games
+// ###################################
+void playMultipleChoice(const json& words) {
+    if (words.empty()) return;
+    if (words.size() < 10) {
+        std::cout << "Not enough words available to play this game\n";
+        waitForEnter();
+        return;
+    }
+    int mode = chooseMode();
+    if (mode == 0) return;
+
+    std::vector<Question> quiz = selectQuestions(words);
+    int score = 0, streak = 0;
+    for (int i = 0; i < quiz.size(); i++) {
+        const Question& q = quiz[i];
+        std::system("clear");
+        std::cout << "Question " << i+1 << "/" << quiz.size() << "   Score: " << score << "\n\n";
+        std::cout << wordText(words[q.correcctUUID], mode, true) << "\n\n";
+        for (int j = 0; j < q.uuids.size(); j++) {
+            std::cout << "   " << j+1 << ". " << wordText(words[q.uuids[j]], mode, false) << '\n';
+        }
+        std::cout << tild;
+        std::string input;
+        std::cin >> input;
+        int answer = toNumber(input);
+        bool correct = answer >= 1 && answer <= q.uuids.size() && q.uuids[answer-1] == q.correcctUUID;
+        if (correct) {
+            score++;
+            streak++;
+            std::cout << "Correct!\n";
+        } else {
+            streak = 0;
+            std::cout << "Wrong! Answer: " << wordText(words[q.correcctUUID], mode, false) << '\n';
+        }
+        recordAnswer(q.correcctUUID, correct, score, streak);
+        waitForEnter();
+    }
+    std::system("clear");
+    std::cout << "Game over! Your score: " << score << "/" << quiz.size() << '\n';
+    finishGame();
+    std::cout << "Press Enter to continue...";
+    std::cin.get();
+}
+
 void playMultiplayer(const json& words) {
-    
+    if (words.empty()) return;
+    if (words.size() < 10) {
+        std::cout << "Not enough words available to play this game\n";
+        waitForEnter();
+        return;
+    }
+    std::string difficultyInput;
+    do {
+        std::system("clear");
+        std::cout << "Select difficulty:\n";
+        std::cout << "   1. Easy\n";
+        std::cout << "   2. Medium\n";
+        std::cout << "   3. Hard\n";
+        std::cout << "   0. Go back\n";
+        std::cout << tild;
+        std::cin >> difficultyInput;
+    } while (difficultyInput != "0" && difficultyInput != "1" && difficultyInput != "2" && difficultyInput != "3");
+    if (difficultyInput == "0") return;
+    int difficulty = toNumber(difficultyInput);
+    int mode = chooseMode();
+    if (mode == 0) return;
+
+    // Index = difficulty-1
+    int chanceMin[] = {50, 65, 80}; // bot chance is chanceMin + 0..15 %
+    int timeMin[] = {5, 3, 1};
+    int timeMax[] = {12, 8, 5};
+    std::vector<std::string> names = {"Alex", "Sam", "Max"};
+    std::vector<Bot> bots;
+    for (const std::string& name : names) {
+        Bot b;
+        b.name = name;
+        b.correctChance = chanceMin[difficulty-1] + rand() % 16;
+        b.minTime = timeMin[difficulty-1];
+        b.maxTime = timeMax[difficulty-1];
+        bots.push_back(b);
+    }
+
+    std::vector<Question> quiz = selectQuestions(words);
+    int playerScore = 0, correctCount = 0, streak = 0;
+    std::cout << std::fixed << std::setprecision(1);
+    for (int i = 0; i < quiz.size(); i++) {
+        const Question& q = quiz[i];
+        std::system("clear");
+        std::cout << "Question " << i+1 << "/" << quiz.size() << "   You: " << playerScore;
+        for (const Bot& bot : bots) std::cout << "   " << bot.name << ": " << bot.score;
+        std::cout << "\n\n" << wordText(words[q.correcctUUID], mode, true) << "\n\n";
+        for (int j = 0; j < q.uuids.size(); j++) {
+            std::cout << "   " << j+1 << ". " << wordText(words[q.uuids[j]], mode, false) << '\n';
+        }
+        std::cout << tild;
+        auto start = std::chrono::steady_clock::now();
+        std::string input;
+        std::cin >> input;
+        double playerTime = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+
+        int answer = toNumber(input);
+        bool correct = answer >= 1 && answer <= q.uuids.size() && q.uuids[answer-1] == q.correcctUUID;
+        double fastestTime = 1000;
+        if (correct) {
+            playerScore++;
+            correctCount++;
+            streak++;
+            fastestTime = playerTime;
+            std::cout << "\nYou: correct (" << playerTime << "s)\n";
+        } else {
+            streak = 0;
+            std::cout << "\nYou: wrong (" << playerTime << "s). Answer: " << wordText(words[q.correcctUUID], mode, false) << '\n';
+        }
+        recordAnswer(q.correcctUUID, correct, correctCount, streak);
+
+        Bot* fastestBot = nullptr;
+        for (Bot& bot : bots) {
+            bool botCorrect = rand() % 100 < bot.correctChance;
+            int botTime = bot.minTime + rand() % (bot.maxTime - bot.minTime + 1);
+            std::cout << bot.name << ": " << (botCorrect ? "correct" : "wrong") << " (" << botTime << "s)\n";
+            if (botCorrect) {
+                bot.score++;
+                if (botTime < fastestTime) {
+                    fastestTime = botTime;
+                    fastestBot = &bot;
+                }
+            }
+        }
+        // Fastest correct answer gets +1 bonus
+        if (fastestBot != nullptr) {
+            fastestBot->score++;
+            std::cout << "Fastest: " << fastestBot->name << " (+1 bonus)\n";
+        } else if (correct) {
+            playerScore++;
+            std::cout << "Fastest: You (+1 bonus)\n";
+        }
+        waitForEnter();
+    }
+
+    std::system("clear");
+    std::cout << "Final scores:\n";
+    std::cout << "   You: " << playerScore << '\n';
+    std::string winner = "You";
+    int best = playerScore;
+    for (const Bot& bot : bots) {
+        std::cout << "   " << bot.name << ": " << bot.score << '\n';
+        if (bot.score > best) {
+            best = bot.score;
+            winner = bot.name;
+        }
+    }
+    std::cout << (winner == "You" ? "You win!" : winner + " wins!") << '\n';
+    finishGame();
+    std::cout << "Press Enter to continue...";
+    std::cin.get();
 }
+
 void playMatchingWords(const json& words) {
-    
+    if (words.empty()) return;
+    int sizes[] = {7, 10, 15};
+    std::string input;
+    do {
+        std::system("clear");
+        std::cout << "How many words do you want to match:\n";
+        std::cout << "   1. 7\n";
+        std::cout << "   2. 10\n";
+        std::cout << "   3. 15\n";
+        std::cout << "   0. Go back\n";
+        std::cout << tild;
+        std::cin >> input;
+    } while (input != "0" && input != "1" && input != "2" && input != "3");
+    if (input == "0") return;
+    int count = sizes[toNumber(input)-1];
+    if (words.size() <= count) {
+        std::cout << "Not enough words available to play this game\n";
+        waitForEnter();
+        return;
+    }
+
+    std::vector<Question> picked = selectQuestions(words, count, 1); // 1 option = only the word itself
+    // Shuffled order of definitions
+    std::vector<int> order;
+    for (int i = 0; i < count; i++) order.push_back(i);
+    for (int i = 0; i < count; i++) {
+        int r = rand() % count;
+        int temp = order[i];
+        order[i] = order[r];
+        order[r] = temp;
+    }
+
+    std::vector<bool> matched(count, false);
+    int matchedCount = 0, mistakes = 0, streak = 0;
+    while (matchedCount < count) {
+        std::system("clear");
+        std::cout << "Match words with definitions (e.g. 1 c), 0 to quit\n";
+        std::cout << "Matched: " << matchedCount << "/" << count << "   Mistakes: " << mistakes << "\n\n";
+        for (int i = 0; i < count; i++) {
+            if (!matched[i]) {
+                std::cout << "   " << i+1 << ". " << words[picked[i].correcctUUID]["word"].get<std::string>() << '\n';
+            }
+        }
+        std::cout << '\n';
+        for (int j = 0; j < count; j++) {
+            if (!matched[order[j]]) {
+                std::cout << "   " << char('a' + j) << ") " << words[picked[order[j]].correcctUUID]["definitions"][0].get<std::string>() << '\n';
+            }
+        }
+        std::cout << tild;
+        std::string numInput, letter;
+        std::cin >> numInput;
+        if (numInput == "0") break;
+        std::cin >> letter;
+        int num = toNumber(numInput);
+        int j = letter.size() == 1 ? letter[0] - 'a' : -1;
+        if (num < 1 || num > count || j < 0 || j >= count || matched[num-1] || matched[order[j]]) continue;
+
+        bool correct = order[j] == num-1;
+        if (correct) {
+            matched[num-1] = true;
+            matchedCount++;
+            streak++;
+        } else {
+            mistakes++;
+            streak = 0;
+            std::cout << "Not a match!\n";
+        }
+        recordAnswer(picked[num-1].correcctUUID, correct, matchedCount, streak);
+        if (!correct) waitForEnter();
+    }
+
+    std::system("clear");
+    std::cout << "Game over! Matched " << matchedCount << "/" << count << " with " << mistakes << " mistakes\n";
+    finishGame();
+    waitForEnter();
 }
+
 json selectWords(const json& allWords, const std::string currentTopic) {
     json words;
     if (currentTopic == "all") {

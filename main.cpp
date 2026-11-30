@@ -25,7 +25,7 @@ int main () {
 }
 
 void showMenu(const json& allWords) {
-    int input;
+    std::string input;
     do {
         std::system("clear");
         std::cout << divider << '\n';
@@ -36,11 +36,8 @@ void showMenu(const json& allWords) {
         std::cout << "   0. Exit\n";
         std::cout << ::tild;
         std::cin >> input;
-        switch (input) {
-            case 1: showSearch(allWords); break;
-            case 2: showGames(allWords); break;
-            case 3: showSubjects(allWords); break;
-            default: break;
-        }
-    } while (input != 0);
+        if (input == "1") showSearch(allWords);
+        else if (input == "2") showGames(allWords);
+        else if (input == "3") showSubjects(allWords);
+    } while (input != "0");
 }
