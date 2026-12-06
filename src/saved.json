@@ -1,0 +1,111 @@
+{
+    "gameHistory": {
+        "bestScore": 7,
+        "longestCorrectAnswerStreak": 5,
+        "totalGamesPlayed": 2
+    },
+    "searchHistory": {},
+    "subjectHistory": {
+        "Physics": {
+            "lastStudied": "2026-11-30",
+            "learned": 2
+        }
+    },
+    "userStats": {
+        "coins": 7,
+        "unlocekdLibraries": []
+    },
+    "wordStats": {
+        "0f07e1be-9c90-5734-8600-08dda773a6e1": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-12-06",
+            "repetition": false,
+            "seen": 1
+        },
+        "16b3c9d4-41c8-57ed-b003-9c42f5cb61cf": {
+            "correct": 0,
+            "incorrect": 1,
+            "lastSeen": "2026-11-30",
+            "repetition": true,
+            "seen": 1
+        },
+        "202c90a0-e8ee-5d8e-be17-2d09b2f56077": {
+            "correct": 0,
+            "incorrect": 1,
+            "lastSeen": "2026-12-06",
+            "repetition": true,
+            "seen": 1
+        },
+        "21596167-d484-53f8-afef-14765874967f": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-11-30",
+            "repetition": false,
+            "seen": 1
+        },
+        "2e7228fa-91cb-5b77-85e3-7b63f377ecd6": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-12-06",
+            "repetition": false,
+            "seen": 1
+        },
+        "4584f98c-1e65-5d07-bf1c-348fe9855b60": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-12-06",
+            "repetition": false,
+            "seen": 1
+        },
+        "5b99d0eb-fa08-5302-b065-dd37399bbb3e": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-11-30",
+            "repetition": false,
+            "seen": 1
+        },
+        "78e31bb4-b757-572c-abfd-813310a0d302": {
+            "correct": 0,
+            "incorrect": 1,
+            "lastSeen": "2026-12-06",
+            "repetition": true,
+            "seen": 1
+        },
+        "a1090ed3-8b8b-56e1-b456-3ffd76afb8ac": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-12-06",
+            "repetition": false,
+            "seen": 1
+        },
+        "a22e431f-97ba-537d-871e-4bf0581b1423": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-12-06",
+            "repetition": false,
+            "seen": 1
+        },
+        "c664b66e-d165-5072-9d38-88c756a273e0": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-12-06",
+            "repetition": false,
+            "seen": 1
+        },
+        "e4f1c3d3-6faa-5af9-8a7f-37ea7eda1cae": {
+            "correct": 1,
+            "incorrect": 0,
+            "lastSeen": "2026-12-06",
+            "repetition": false,
+            "seen": 1
+        },
+        "f6a1871f-9602-51ef-9ddc-58138414268b": {
+            "correct": 0,
+            "incorrect": 1,
+            "lastSeen": "2026-12-06",
+            "repetition": true,
+            "seen": 1
+        }
+    }
+}
