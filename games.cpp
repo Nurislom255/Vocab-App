@@ -166,15 +166,15 @@ void playMultiplayer(const json& words) {
     if (mode == 0) return;
 
     // Index = difficulty-1
-    int chanceMin[] = {50, 65, 80}; // bot chance is chanceMin + 0..15 %
-    int timeMin[] = {5, 3, 1};
-    int timeMax[] = {12, 8, 5};
+    int chanceMin[] = {30, 45, 65}; // bot chance is chanceMin + 0..20 %
+    int timeMin[] = {12, 6, 4};
+    int timeMax[] = {18, 12, 6};
     std::vector<std::string> names = {"Alex", "Sam", "Max"};
     std::vector<Bot> bots;
     for (const std::string& name : names) {
         Bot b;
         b.name = name;
-        b.correctChance = chanceMin[difficulty-1] + rand() % 16;
+        b.correctChance = chanceMin[difficulty-1] + rand() % 21;
         b.minTime = timeMin[difficulty-1];
         b.maxTime = timeMax[difficulty-1];
         bots.push_back(b);
@@ -215,7 +215,7 @@ void playMultiplayer(const json& words) {
 
         Bot* fastestBot = nullptr;
         for (Bot& bot : bots) {
-            bool botCorrect = rand() % 100 < bot.correctChance;
+            bool botCorrect = rand() % 100 < (100-bot.correctChance);
             int botTime = bot.minTime + rand() % (bot.maxTime - bot.minTime + 1);
             std::cout << bot.name << ": " << (botCorrect ? "correct" : "wrong") << " (" << botTime << "s)\n";
             if (botCorrect) {
