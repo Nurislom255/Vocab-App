@@ -215,7 +215,7 @@ void playMultiplayer(const json& words) {
 
         Bot* fastestBot = nullptr;
         for (Bot& bot : bots) {
-            bool botCorrect = rand() % 100 < (100-bot.correctChance);
+            bool botCorrect = rand() % 100 < bot.correctChance;
             int botTime = bot.minTime + rand() % (bot.maxTime - bot.minTime + 1);
             std::cout << bot.name << ": " << (botCorrect ? "correct" : "wrong") << " (" << botTime << "s)\n";
             if (botCorrect) {
