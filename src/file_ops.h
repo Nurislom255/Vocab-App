@@ -13,6 +13,9 @@ extern json user_data;
 extern const std::string SAVED_DATA_PATH;
 
 json parseJSONFile (const std::string& path);
+std::string executableDir();
+// Fills in any missing or null fields of the saved user data with defaults
+json withDefaultUserData(json data);
 
 // Separate functions for updating user data
 void updateGameHistory(json& savedData, std::string updateType);

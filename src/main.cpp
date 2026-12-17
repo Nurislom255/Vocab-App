@@ -10,11 +10,13 @@ using json = nlohmann::json;
 
 const std::string divider(50, '#');
 extern const std::string tild = " > ";
-const std::string DATA_PATH = "../data/all_words.json";
-extern const std::string SAVED_DATA_PATH = "./saved.json";
+// Paths are resolved relative to the executable, so the app works no matter
+// which directory it is launched from (e.g. `./main` or `./src/main`).
+const std::string DATA_PATH = executableDir() + "/../data/all_words.json";
+extern const std::string SAVED_DATA_PATH = executableDir() + "/saved.json";
 extern const std::string SAVED_DATA_FILENAME = "saved.json";
 const json ALL_WORDS = parseJSONFile(DATA_PATH);
-json user_data = parseJSONFile(SAVED_DATA_PATH);
+json user_data = withDefaultUserData(parseJSONFile(SAVED_DATA_PATH));
 
 void showMenu(const json& allWords);
 
